@@ -12,6 +12,8 @@ namespace NetworkPractice
         private int _topFloorBuffer = 30; //May need to change this depending on the feel of the game
         private int _floorSpacing = 20;
 
+public const float Gravity = 400f;
+
         public WorldGrid(int floors, int columns)
         {
             Floors = floors;
