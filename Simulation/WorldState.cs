@@ -1,11 +1,35 @@
+using System;
 using System.Collections.Generic;
 
 namespace NetworkPractice
 {
     public class WorldState
     {
-        public EntityState[] Entities;
+        public EntityState[] Entities = Array.Empty<EntityState>();
         public int Tick;
+
+        private readonly Dictionary<string, int> _entityIndex = new();
+
+        public void RebuildIndex()
+        {
+            _entityIndex.Clear();
+            for (int i = 0; i < Entities.Length; i++)
+            {
+                if (!string.IsNullOrEmpty(Entities[i].Id))
+                    _entityIndex[Entities[i].Id!] = i;
+            }
+        }
+
+        public bool TryGetEntity(string id, out EntityState entity)
+        {
+            if (_entityIndex.TryGetValue(id, out int index))
+            {
+                entity = Entities[index];
+                return true;
+            }
+            entity = default!;
+            return false;
+        }
 
         public WorldState Clone()
         {
@@ -28,6 +52,7 @@ namespace NetworkPractice
                     IsStatic = Entities[i].IsStatic
                 };
             }
+            clone.RebuildIndex();
             return clone;
         }
     }

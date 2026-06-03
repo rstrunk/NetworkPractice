@@ -11,6 +11,8 @@ public class Game1 : Game
 {
     private GraphicsDeviceManager _graphics;
     private SpriteBatch? _spriteBatch;
+    private AudioRegistry _audioRegistry;
+    private AudioManager _audioManager;
     private NetworkManager? _networkManager;
     private ISimulation? _simulation;
 private Controller _controller = new Controller("player_1");
@@ -19,12 +21,15 @@ private KeyboardState _previousKeyboardState;
     public Game1()
     {
         _graphics = new GraphicsDeviceManager(this);
+        _audioRegistry = new AudioRegistry();
+        _audioManager = new AudioManager(_audioRegistry);
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
     }
 
     protected override void Initialize()
     {
+        _audioRegistry.LoadAllContent(Content);
         WorldGrid grid = new WorldGrid(6, 100);
 
         Dictionary<string, EntityDefinition> definitions = new()
@@ -112,6 +117,7 @@ private KeyboardState _previousKeyboardState;
             if (state?.Entities != null && state.Entities.Length > 0)
                 Console.WriteLine($"Tick: {state.Tick} Position: {state.Entities[0].Position}, {state.Entities[0].Velocity}");
             _previousKeyboardState = Keyboard.GetState();
+            _audioManager.Update(state, state.Entities[0].Position);
             base.Update(gameTime);
         }
     }

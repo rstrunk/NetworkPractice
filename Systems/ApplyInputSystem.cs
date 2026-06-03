@@ -43,6 +43,7 @@ namespace NetworkPractice
 
                 if (input.Jump && entity.Grounded)
                 {
+                    AudioService.Post(AudioEvent.StaticListener("jump"));
                     entity.Velocity.Y = controllable.JumpForce;
                     entity.Grounded = false;
                 }

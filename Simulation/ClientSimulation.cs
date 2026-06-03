@@ -60,57 +60,33 @@ private readonly Dictionary<string, EntityDefinition> _definitions;
 }
 
         private void OnServerStateReceived(WorldState serverState)
-        {
-            if (_latestState == null || serverState.Tick > _latestState.Tick)
-                _latestState = serverState.Clone();
+{
+    if (_latestState == null || serverState.Tick > _latestState.Tick)
+        _latestState = serverState.Clone();
 
-            if (_localSimulation == null)
-                return;
+    if (_localSimulation == null)
+        return;
 
-            // Find local entity in server state
-            EntityState? serverEntity = null;
-            foreach (EntityState entity in serverState.Entities)
-            {
-                if (entity.Id == _localEntityId)
-                {
-                    serverEntity = entity;
-                    break;
-                }
-            }
+    if (!serverState.TryGetEntity(_localEntityId!, out EntityState serverEntity))
+        return;
 
-            if (serverEntity == null)
-                return;
+    if (!_localSimulation.GameState.TryGetEntity(_localEntityId!, out EntityState predictedEntity))
+        return;
 
-            // Find predicted entity in local simulation
-            EntityState? predictedEntity = null;
-            foreach (EntityState entity in _localSimulation.GameState.Entities)
-            {
-                if (entity.Id == _localEntityId)
-                {
-                    predictedEntity = entity;
-                    break;
-                }
-            }
+    float positionError = System.Numerics.Vector2.Distance(serverEntity.Position, predictedEntity.Position);
+    if (positionError <= ReconciliationThreshold)
+        return;
 
-            if (predictedEntity == null)
-                return;
+    _localSimulation.GameState = serverState.Clone();
 
-            // Check if reconciliation is needed
-            float positionError = System.Numerics.Vector2.Distance(serverEntity.Position, predictedEntity.Position);
-            if (positionError <= ReconciliationThreshold)
-                return;
+    List<(int Tick, ControllerInput Input)> inputsToReplay = _inputHistory.FindAll(
+        entry => entry.Tick > serverState.Tick
+    );
 
-            // Rewind to server state and replay inputs
-            _localSimulation.GameState = serverState.Clone();
-
-            List<(int Tick, ControllerInput Input)> inputsToReplay = _inputHistory.FindAll(
-                entry => entry.Tick > serverState.Tick
-            );
-
-            foreach (var (tick, input) in inputsToReplay)
-            {
-                _localSimulation.Update(new ControllerInput[] { input }, 1f / 60f);
-            }
-        }
+    foreach (var (tick, input) in inputsToReplay)
+    {
+        _localSimulation.Update(new ControllerInput[] { input }, 1f / 60f);
+    }
+}
     }
 }
