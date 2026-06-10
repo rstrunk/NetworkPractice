@@ -12,8 +12,8 @@ namespace NetworkPractice
         {
             // All your asset loading lives isolated here
             _soundBank.Add("jump", content.Load<SoundEffect>("Sounds/Movement/jump"));
-            //_soundBank.Add("wall_thud",   content.Load<SoundEffect>("Audio/Effects/thud"));
-            //_soundBank.Add("chat_alert",  content.Load<SoundEffect>("Audio/Effects/ui_click"));
+            _soundBank.Add("footstep_floor", content.Load<SoundEffect>("Sounds/Movement/footstep_floor"));
+            _soundBank.Add("footstep_ladder", content.Load<SoundEffect>("Sounds/Movement/footstep_ladder"));
         }
 
         public SoundEffect? GetTemplate(string soundId)

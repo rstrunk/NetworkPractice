@@ -9,17 +9,16 @@ namespace NetworkPractice
         private LocalSimulation? _localSimulation;
         private WorldState? _latestState;
         private readonly WorldGrid _grid;
-private readonly Dictionary<string, EntityDefinition> _definitions;
+
         private string? _localEntityId;
         private readonly List<(int Tick, ControllerInput Input)> _inputHistory = new();
         private const float ReconciliationThreshold = 0.01f;
         private const int MaxHistorySize = 60;
         
-        public ClientSimulation(NetworkManager networkManager, WorldGrid grid, Dictionary<string, EntityDefinition> definitions)
+        public ClientSimulation(NetworkManager networkManager, WorldGrid grid)
         {
     _networkManager = networkManager;
     _grid = grid;
-    _definitions = definitions;
     _networkManager.WorldStateReceived += OnServerStateReceived;
     _networkManager.PlayerJoined += OnPlayerJoined;
 }
@@ -56,7 +55,7 @@ private readonly Dictionary<string, EntityDefinition> _definitions;
 {
     _localEntityId = entityId;
     _latestState = state.Clone();
-    _localSimulation = new LocalSimulation(state.Clone(), _grid, _definitions);
+    _localSimulation = new LocalSimulation(state.Clone(), _grid);
 }
 
         private void OnServerStateReceived(WorldState serverState)

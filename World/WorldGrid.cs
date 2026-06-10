@@ -9,10 +9,11 @@ namespace NetworkPractice
         public int Columns { get; }
         public int Rows { get; }
         public int TileSize { get; } = 64;
+        private int _footBuffer;
         private int _topFloorBuffer = 30; //May need to change this depending on the feel of the game
         private int _floorSpacing = 20;
 
-public const float Gravity = 400f;
+        public const float Gravity = 400f;
 
         public WorldGrid(int floors, int columns)
         {
@@ -20,6 +21,7 @@ public const float Gravity = 400f;
             Columns = columns;
             Rows = floors * _floorSpacing + _topFloorBuffer;
             _grid = new TileType[Columns, Rows];
+            _footBuffer = (int)(TileSize * 0.25f);
             InitializeGrid();
         }
 
@@ -41,6 +43,8 @@ public const float Gravity = 400f;
             for (int i = topFloorRow; i <= bottomFloorRow; i++)
             {
                 _grid[1, i] = TileType.Ladder;
+                _grid[2, i] = TileType.Ladder;
+                _grid[Columns - 3, i] = TileType.Ladder;
                 _grid[Columns - 2, i] = TileType.Ladder;
             }
 
@@ -64,6 +68,18 @@ public const float Gravity = 400f;
             return _grid[col, row];
         }
 
+        public TileType GetTile(Vector2 position)
+        {
+            Point gridPos = PointToTile(position);
+            return GetTile(gridPos.X, gridPos.Y);
+        }
+
+        public TileType GetTile(Vector2 position, EntityDefinition definition)
+        {
+            Vector2 footPosition = new Vector2(position.X, position.Y + definition.HeightInTiles * TileSize + _footBuffer);
+            return GetTile(footPosition);
+        }
+
         public bool IsPassable(int col, int row)
         {
             return TileRegistry.Get(GetTile(col, row)).IsPassable;
@@ -75,6 +91,12 @@ public const float Gravity = 400f;
             return IsPassable(gridPos.X, gridPos.Y);
         }
 
+        public bool IsClimbable(Vector2 worldPosition)
+        {
+            Point gridPos = PointToTile(worldPosition);
+            return TileRegistry.Get(GetTile(gridPos.X, gridPos.Y)).IsClimbable;
+        }
+
         public Vector2 TileToPoint(int col, int row)
         {
             return new Vector2(col * TileSize, row * TileSize);
@@ -82,7 +104,10 @@ public const float Gravity = 400f;
 
         public Point PointToTile(Vector2 worldPosition)
         {
-            return new Point((int)(worldPosition.X / TileSize), (int)(worldPosition.Y / TileSize));
+            int tileX = (int)System.MathF.Floor(worldPosition.X / TileSize);
+            int tileY = (int)System.MathF.Floor(worldPosition.Y / TileSize);
+
+            return new Point(tileX, tileY);
         }
 
         private bool InBounds(int col, int row)

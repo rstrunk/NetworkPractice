@@ -17,6 +17,7 @@ namespace NetworkPractice
             [TileType.PitWall] = new TileDefinition { IsPassable = true, IsClimbable = true, FootstepSoundKey = "footstep_pit_wall" },
             [TileType.PitBottom] = new TileDefinition { IsPassable = false, DoesDamage = false, FootstepSoundKey = "footstep_pit_bottom" }
         };
+        
         public static TileDefinition Get(TileType type) => _definitions[type];
     }
 }

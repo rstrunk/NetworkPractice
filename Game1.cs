@@ -9,14 +9,21 @@ namespace NetworkPractice;
 
 public class Game1 : Game
 {
+    //debugging variables
+    private bool _started = false;
+    WorldState _initialState;
+    WorldGrid _grid;
+
+    //Real variables
     private GraphicsDeviceManager _graphics;
     private SpriteBatch? _spriteBatch;
     private AudioRegistry _audioRegistry;
     private AudioManager _audioManager;
+    private FootstepTracker _footstepTracker;
     private NetworkManager? _networkManager;
     private ISimulation? _simulation;
-private Controller _controller = new Controller("player_1");
-private KeyboardState _previousKeyboardState;
+    private Controller _controller = new Controller("player_1");
+    private KeyboardState _previousKeyboardState;
 
     public Game1()
     {
@@ -30,21 +37,9 @@ private KeyboardState _previousKeyboardState;
     protected override void Initialize()
     {
         _audioRegistry.LoadAllContent(Content);
-        WorldGrid grid = new WorldGrid(6, 100);
+        _grid = new WorldGrid(6, 10);
 
-        Dictionary<string, EntityDefinition> definitions = new()
-        {
-            ["player"] = new PlayerDefinition
-            {
-                WidthInTiles = 1,
-                HeightInTiles = 2,
-                BaseMaxHealth = 100,
-                MoveSpeed = 150f,
-                JumpForce = -400f
-            }
-        };
-
-        WorldState initialState = new WorldState
+         _initialState = new WorldState
         {
             Tick = 0,
             Entities = new EntityState[]
@@ -53,7 +48,7 @@ private KeyboardState _previousKeyboardState;
                 {
                     Id = "player_1",
                     Type = "player",
-                    Position = new System.Numerics.Vector2(200, 2000),
+                    Position = new System.Numerics.Vector2(100, 2000),
                     Velocity = System.Numerics.Vector2.Zero,
                     FacingDirection = 1,
                     Grounded = false,
@@ -64,38 +59,8 @@ private KeyboardState _previousKeyboardState;
                 }
             }
         };
-
-        Console.WriteLine("Network practice - Press s for single player, h to host, or j to join.\n");
-        string? choice = Console.ReadLine();
-        switch (choice)
-        {
-            case "h":
-                {
-                    _networkManager = new NetworkManager();
-                    _networkManager.StartServer(12345);
-                    LocalSimulation local = new LocalSimulation(initialState, grid, definitions);
-                    _simulation = new ServerSimulation(local, _networkManager, new InputBuffer());
-                    break;
-                }
-            case "j":
-                {
-                    _networkManager = new NetworkManager();
-                    _networkManager.StartClient("127.0.0.1", 12345);
-                    _simulation = new ClientSimulation(_networkManager, grid, definitions);
-                    break;
-                }
-            case "s":
-                {
-                    _simulation = new LocalSimulation(initialState, grid, definitions);
-                    break;
-                }
-            default:
-                {
-                    Exit();
-                    break;
-                }
-        }
-
+_footstepTracker = new FootstepTracker(_initialState, _grid);
+        
         base.Initialize();
     }
 
@@ -108,16 +73,41 @@ private KeyboardState _previousKeyboardState;
     {
         if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
             Exit();
-
+        if (!_started)
+        {
+            if (Keyboard.GetState().IsKeyDown(Keys.H))
+            {
+                _networkManager = new NetworkManager();
+                _networkManager.StartServer(12345);
+                LocalSimulation local = new LocalSimulation(_initialState, _grid);
+                _simulation = new ServerSimulation(local, _networkManager, new InputBuffer());
+                _started = true;
+            }
+            if (Keyboard.GetState().IsKeyDown(Keys.J))
+            {
+                _networkManager = new NetworkManager();
+                _networkManager.StartClient("127.0.0.1", 12345);
+                _simulation = new ClientSimulation(_networkManager, _grid);
+                _started = true;
+            }
+            if (Keyboard.GetState().IsKeyDown(Keys.S))
+            {
+                _simulation = new LocalSimulation(_initialState, _grid);
+                _started = true;
+            }
+        }
         if (_simulation != null)
         {
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
             ControllerInput localInput = _controller.Update(Keyboard.GetState(), _previousKeyboardState);
             WorldState? state = _simulation.Update(new ControllerInput[] { localInput }, deltaTime);
             if (state?.Entities != null && state.Entities.Length > 0)
-                Console.WriteLine($"Tick: {state.Tick} Position: {state.Entities[0].Position}, {state.Entities[0].Velocity}");
+            {
+                Console.WriteLine($"Tick: {state.Tick} Position: {state.Entities[0].Position}, Velocity {state.Entities[0].Velocity}, Grounded {state.Entities[0].Grounded}");
+                                _footstepTracker.Update(state);                
+_audioManager.Update(state, state.Entities[0].Position);
+            }
             _previousKeyboardState = Keyboard.GetState();
-            _audioManager.Update(state, state.Entities[0].Position);
             base.Update(gameTime);
         }
     }

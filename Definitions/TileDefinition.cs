@@ -8,5 +8,7 @@ namespace NetworkPractice
         public bool DoesDamage;
         public float SpeedMultiplier = 1f;
         public string? FootstepSoundKey;
+        public string? LandSoftSoundKey;
+        public string? LandHardSoundKey;
     }
 }

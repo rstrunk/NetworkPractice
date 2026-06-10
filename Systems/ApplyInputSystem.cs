@@ -1,15 +1,14 @@
 using System.Collections.Generic;
+using System.Numerics;
 
 namespace NetworkPractice
 {
     public class ApplyInputSystem
     {
         private WorldState _gameState;
-        private Dictionary<string, EntityDefinition> _definitions;
 
-        public ApplyInputSystem(Dictionary<string, EntityDefinition> definitions, WorldState gameState)
+        public ApplyInputSystem(WorldState gameState)
         {
-            _definitions = definitions;
             _gameState = gameState;
         }
 
@@ -31,8 +30,7 @@ namespace NetworkPractice
 
         private void ApplyInput(EntityState entity, ControllerInput input)
         {
-            if (_definitions.TryGetValue(entity.Type ?? "", out EntityDefinition? definition) &&
-                definition is ControllableDefinition controllable)
+            if (DefinitionRegistry.GetEntityDefinition(entity.Type ?? "") is ControllableDefinition controllable)
             {
                 if (input.MoveRight)
                     entity.Velocity.X = controllable.MoveSpeed;

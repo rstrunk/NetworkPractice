@@ -13,9 +13,21 @@
 
 #---------------------------------- Content ---------------------------------#
 
+#begin Sounds/Movement/footstep_floor.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/Movement/footstep_floor.wav;Sounds/Movement/footstep_floor
+
+#begin Sounds/Movement/footstep_ladder.wav
+/importer:WavImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/Movement/footstep_ladder.wav;Sounds/Movement/footstep_ladder
+
 #begin Sounds/Movement/jump.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
-/build:Sounds/Movement/jump.wav
+/build:Sounds/Movement/jump.wav;Sounds/Movement/jump
 
