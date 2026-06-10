@@ -15,8 +15,7 @@ namespace NetworkPractice
             _entityIndex.Clear();
             for (int i = 0; i < Entities.Length; i++)
             {
-                if (!string.IsNullOrEmpty(Entities[i].Id))
-                    _entityIndex[Entities[i].Id!] = i;
+_entityIndex[Entities[i].Id] = i;
             }
         }
 
