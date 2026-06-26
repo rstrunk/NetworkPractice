@@ -8,29 +8,27 @@ namespace NetworkPractice
         IEventListener<FootstepEvent>
     //More to come
     {
-        private readonly AudioRegistry _registry;
         private readonly AudioCalculator _calculator;
         private float _maxHearingDistance = 800f;
 
-        private readonly List<(string EntityId, string SoundId)> _deadTrackingCache = new List<(string EntityId, string SoundId)>();
-        private readonly List<(string EmitterId, string SoundId)> _deadStaticCache = new List<(string EmitterId, string SoundId)>();
+        private readonly List<(string EntityId, SoundId Sound)> _deadTrackingCache = new List<(string EntityId, SoundId Sound)>();
+        private readonly List<(string EmitterId, SoundId Sound)> _deadStaticCache = new List<(string EmitterId, SoundId Sound)>();
 
-        private readonly Dictionary<(string EntityId, string SoundId), SoundEffectInstance> _trackingSounds
-            = new Dictionary<(string EntityId, string SoundId), SoundEffectInstance>();
+        private readonly Dictionary<(string EntityId, SoundId Sound), SoundEffectInstance> _trackingSounds
+            = new Dictionary<(string EntityId, SoundId Sound), SoundEffectInstance>();
 
-        private readonly Dictionary<(string EmitterId, string SoundId), (SoundEffectInstance Instance, Vector2 Position)> _staticLoops
-            = new Dictionary<(string EmitterId, string SoundId), (SoundEffectInstance Instance, Vector2 Position)>();
+        private readonly Dictionary<(int EmitterId, SoundId Sound), (SoundEffectInstance Instance, Vector2 Position)> _staticLoops
+            = new Dictionary<(int EmitterId, SoundId Sound), (SoundEffectInstance Instance, Vector2 Position)>();
 
-        private readonly Dictionary<string, SoundEffectInstance> _staticListenerLoops
-            = new Dictionary<string, SoundEffectInstance>();
+        private readonly Dictionary<SoundId, SoundEffectInstance> _staticListenerLoops
+            = new Dictionary<SoundId, SoundEffectInstance>();
 
         // Cache state references locally so they are available during asynchronous event callbacks
-        private WorldState _currentGameState;
+        private WorldState? _currentGameState;
         private Vector2 _currentPlayerPosition;
 
-        public AudioManager(AudioRegistry registry)
+        public AudioManager()
         {
-            _registry = registry;
             _calculator = new AudioCalculator(_maxHearingDistance);
 
             // Subscribe this manager to the universal event bus
@@ -57,32 +55,77 @@ namespace NetworkPractice
         public void OnEvent(FootstepEvent data)
         {
             if (_currentGameState == null) return;
-            if (Vector2.Distance(_currentPlayerPosition, data.Position) > _maxHearingDistance) return; // Quick check to skip processing if too far away
+            if (Vector2.Distance(_currentPlayerPosition, data.Position) > _maxHearingDistance) return; // Todo: move this to the presentation layer, so we don't even send the event if it's too far away.
 
-            EntityDefinition definition = DefinitionRegistry.GetEntityDefinition(data.EntityId);
+            //EntityDefinition definition = DefinitionRegistry.GetEntityDefinition(data.EntityType);
             TileDefinition tile = TileRegistry.Get(data.SurfaceType);
-             // Map the gameplay fact into a localized AudioEvent struct
-            AudioEvent ev = new AudioEvent
+            // Map the gameplay fact into a localized AudioEvent struct
+            if (tile.FootstepSound.HasValue)
             {
-                Type = AudioEventType.TrackingSpatial,
-                SoundId = tile.FootstepSoundKey,
-                EntityId = data.EntityId.ToString(),
-                Looping = false
-            };
+                AudioEvent ev = new AudioEvent
+                {
+                    Type = AudioEventType.TrackingSpatial,
+                    Sound = tile.FootstepSound.Value,
+                    EntityId = data.EntityId.ToString(),
+                    Looping = false
+                };
 
-            ProcessEvent(ev, _currentGameState, _currentPlayerPosition);
+                ProcessEvent(ev, _currentGameState, _currentPlayerPosition);
+            }
         }
 
         private void ProcessEvent(AudioEvent ev, WorldState gameState, Vector2 playerPosition)
         {
-            SoundEffect? template = _registry.GetTemplate(ev.SoundId);
+            SoundEffect? template = AudioRegistry.GetTemplate(ev.Sound);
             if (template == null) return;
 
             switch (ev.Type)
             {
-                // ... exactly as you wrote it before ...
+                case AudioEventType.StaticListener:
+                    if (ev.Looping)
+                    {
+                        if (_staticListenerLoops.ContainsKey(ev.Sound)) break;
+
+                        SoundEffectInstance instance = template.CreateInstance();
+                        instance.IsLooped = true;
+                        instance.Play();
+                        _staticListenerLoops[ev.Sound] = instance;
+                    }
+                    else
+                    {
+                        template.Play(1.0f, 0.0f, 0.0f);
+                    }
+                    break;
+
+                case AudioEventType.StaticSpatial:
+                    var staticKey = (ev.StaticEmitterId, ev.Sound);
+                    if (ev.Looping)
+                    {
+                        if (_staticLoops.ContainsKey(staticKey)) break;
+
+                        SoundEffectInstance loopInstance = template.CreateInstance();
+                        loopInstance.IsLooped = true;
+
+                        AudioParameters spatialParams = _calculator.CalculateSpatialProperties(playerPosition, ev.Position);
+                        loopInstance.Volume = spatialParams.Volume;
+                        loopInstance.Pan = spatialParams.Pan;
+                        loopInstance.Pitch = spatialParams.Pitch;
+                        loopInstance.Play();
+
+                        _staticLoops[staticKey] = (loopInstance, ev.Position);
+                    }
+                    else
+                    {
+                        AudioParameters paramsOneShot = _calculator.CalculateSpatialProperties(playerPosition, ev.Position);
+                        if (paramsOneShot.Volume > 0f)
+                        {
+                            template.Play(paramsOneShot.Volume, paramsOneShot.Pitch, paramsOneShot.Pan);
+                        }
+                    }
+                    break;
+
                 case AudioEventType.TrackingSpatial:
-                    var trackingKey = (ev.EntityId, ev.SoundId);
+                    var trackingKey = (ev.EntityId, ev.Sound);
                     if (!gameState.TryGetEntity(ev.EntityId, out EntityState entity)) break;
 
                     if (ev.Looping)
@@ -108,7 +151,38 @@ namespace NetworkPractice
                         }
                     }
                     break;
-                    // ... rest of your switch cases continue uninterrupted ...
+
+                case AudioEventType.StopTracking:
+                    // Exclusively handles tracked looping sounds tied to an entity.
+                    // To stop a static loop, use StopStatic. To stop a listener loop, use StopStaticListener.
+                    var entityKey = (ev.EntityId, ev.Sound);
+                    if (_trackingSounds.TryGetValue(entityKey, out var entInst))
+                    {
+                        entInst.Stop();
+                        entInst.Dispose();
+                        _trackingSounds.Remove(entityKey);
+                    }
+                    break;
+
+                case AudioEventType.StopStatic:
+                    var staticStopKey = (ev.StaticEmitterId, ev.Sound);
+                    if (_staticLoops.TryGetValue(staticStopKey, out var staticEntry))
+                    {
+                        staticEntry.Instance.Stop();
+                        staticEntry.Instance.Dispose();
+                        _staticLoops.Remove(staticStopKey);
+                    }
+                    break;
+
+                case AudioEventType.StopStaticListener:
+                    // Exclusively handles non-spatial looping listener sounds.
+                    if (_staticListenerLoops.TryGetValue(ev.Sound, out var staticListenerInst))
+                    {
+                        staticListenerInst.Stop();
+                        staticListenerInst.Dispose();
+                        _staticListenerLoops.Remove(ev.Sound);
+                    }
+                    break;
             }
         }
 

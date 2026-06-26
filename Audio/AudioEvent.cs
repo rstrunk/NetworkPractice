@@ -6,21 +6,20 @@ namespace NetworkPractice
     public readonly record struct AudioEvent
     {
         public AudioEventType Type { get; init; }
-        public string SoundId { get; init; }
+        public SoundId Sound { get; init; }
         public string EntityId { get; init; }
-        public string? StaticEmitterId { get; init; }
+        public int StaticEmitterId { get; init; }
         public Vector2 Position { get; init; }
         public bool Looping { get; init; }
 
         // StaticListener — full-volume, non-spatial sound (music, global UI cues).
         // Also used for StopStaticListener (looping ignored on stop).
-        public static AudioEvent StaticListener(string soundId, bool looping = false)
+        public static AudioEvent StaticListener(SoundId sound, bool looping = false)
         {
-            ArgumentNullException.ThrowIfNull(soundId);
             return new AudioEvent
             {
                 Type = AudioEventType.StaticListener,
-                SoundId = soundId,
+                Sound = sound,
                 Looping = looping
             };
         }
@@ -28,63 +27,58 @@ namespace NetworkPractice
         // Static Spatial — spatial sound anchored to a fixed world position.
         // Prefer an explicit emitterId for any emitter you'll need to stop later.
         // The position fallback is a convenience for fire-and-forget static sounds.
-        public static AudioEvent StaticSpatial(string soundId, Vector2 position, string? emitterId = null, bool looping = false)
+        public static AudioEvent StaticSpatial(SoundId sound, Vector2 position, int emitterId, bool looping = false)
         {
-            ArgumentNullException.ThrowIfNull(soundId);
             return new AudioEvent
             {
                 Type = AudioEventType.StaticSpatial,
-                SoundId = soundId,
+                Sound = sound,
                 Position = position,
-                StaticEmitterId = emitterId ?? $"{position.X:F2}_{position.Y:F2}",
+                StaticEmitterId = emitterId,
                 Looping = looping
             };
         }
 
         // Tracking Spatial — spatial sound that follows an entity each frame.
-        public static AudioEvent TrackingSpatial(string soundId, string entityId, bool looping = false)
+        public static AudioEvent TrackingSpatial(SoundId sound, string entityId, bool looping = false)
         {
-            ArgumentNullException.ThrowIfNull(soundId);
             return new AudioEvent
             {
                 Type = AudioEventType.TrackingSpatial,
-                SoundId = soundId,
+                Sound = sound,
                 EntityId = entityId,
                 Looping = looping
             };
         }
 
-        public static AudioEvent StopTracking(string soundId, string entityId)
+        public static AudioEvent StopTracking(SoundId sound, string entityId)
         {
-            ArgumentNullException.ThrowIfNull(soundId);
             return new AudioEvent
             {
                 Type = AudioEventType.StopTracking,
-                SoundId = soundId,
+                Sound = sound,
                 EntityId = entityId
             };
         }
 
         // Prefer an explicit emitterId for any emitter you'll need to stop later.
         // The position fallback mirrors the key generated when the loop was started.
-        public static AudioEvent StopStatic(string soundId, string emitterId, Vector2 position = default)
+        public static AudioEvent StopStatic(SoundId sound, int emitterId, Vector2 position = default)
         {
-            ArgumentNullException.ThrowIfNull(soundId);
             return new AudioEvent
             {
                 Type = AudioEventType.StopStatic,
-                SoundId = soundId,
-                StaticEmitterId = emitterId ?? $"{position.X:F2}_{position.Y:F2}"
+                Sound = sound,
+                StaticEmitterId = emitterId
             };
         }
 
-        public static AudioEvent StopStaticListener(string soundId)
+        public static AudioEvent StopStaticListener(SoundId sound)
         {
-            ArgumentNullException.ThrowIfNull(soundId);
             return new AudioEvent
             {
                 Type = AudioEventType.StopStaticListener,
-                SoundId = soundId
+                Sound = sound
             };
         }
     }

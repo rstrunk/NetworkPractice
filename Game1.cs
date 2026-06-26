@@ -17,7 +17,6 @@ public class Game1 : Game
     //Real variables
     private GraphicsDeviceManager _graphics;
     private SpriteBatch? _spriteBatch;
-    private AudioRegistry _audioRegistry;
     private AudioManager _audioManager;
     private FootstepTracker _footstepTracker;
     private NetworkManager? _networkManager;
@@ -28,16 +27,15 @@ public class Game1 : Game
     public Game1()
     {
         _graphics = new GraphicsDeviceManager(this);
-        _audioRegistry = new AudioRegistry();
-        _audioManager = new AudioManager(_audioRegistry);
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
     }
 
     protected override void Initialize()
     {
-        _audioRegistry.LoadAllContent(Content);
-        _grid = new WorldGrid(6, 10);
+        AudioRegistry.Initialize(Content);
+        _audioManager = new AudioManager();
+         _grid = new WorldGrid(6, 10);
 
          _initialState = new WorldState
         {

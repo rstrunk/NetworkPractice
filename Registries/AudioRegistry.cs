@@ -6,17 +6,18 @@ namespace NetworkPractice
 {
     public class AudioRegistry
     {
-        private readonly Dictionary<string, SoundEffect> _soundBank = new Dictionary<string, SoundEffect>();
+        public static AudioRegistry? Instance { get; private set; }
+        private static readonly Dictionary<SoundId, SoundEffect> _soundBank = new Dictionary<SoundId, SoundEffect>();
 
-        public void LoadAllContent(ContentManager content)
+        public static void Initialize(ContentManager content)
         {
-            // All your asset loading lives isolated here
-            _soundBank.Add("jump", content.Load<SoundEffect>("Sounds/Movement/jump"));
-            _soundBank.Add("footstep_floor", content.Load<SoundEffect>("Sounds/Movement/footstep_floor"));
-            _soundBank.Add("footstep_ladder", content.Load<SoundEffect>("Sounds/Movement/footstep_ladder"));
+            Instance = new AudioRegistry();
+            _soundBank.Add(SoundId.Jump, content.Load<SoundEffect>("Sounds/Movement/jump"));
+            _soundBank.Add(SoundId.FootstepFloor, content.Load<SoundEffect>("Sounds/Movement/footstep_floor"));
+            _soundBank.Add(SoundId.FootstepLadder, content.Load<SoundEffect>("Sounds/Movement/footstep_ladder"));
         }
 
-        public SoundEffect? GetTemplate(string soundId)
+        public static SoundEffect? GetTemplate(SoundId soundId)
         {
             if (_soundBank.TryGetValue(soundId, out var template))
                 return template;
