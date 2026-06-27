@@ -57,9 +57,7 @@ namespace NetworkPractice
             if (_currentGameState == null) return;
             if (Vector2.Distance(_currentPlayerPosition, data.Position) > _maxHearingDistance) return; // Todo: move this to the presentation layer, so we don't even send the event if it's too far away.
 
-            //EntityDefinition definition = DefinitionRegistry.GetEntityDefinition(data.EntityType);
             TileDefinition tile = TileRegistry.Get(data.SurfaceType);
-            // Map the gameplay fact into a localized AudioEvent struct
             if (tile.FootstepSound.HasValue)
             {
                 AudioEvent ev = new AudioEvent
