@@ -6,11 +6,12 @@ namespace NetworkPractice
         Floor,
         Ladder,
         WallTop,
+        WallSide,
         WallPlatform,
         Blocked,
         Ice,
         Lava,
-        PitWall,
+        PitSide,
         PitBottom
     }
 }

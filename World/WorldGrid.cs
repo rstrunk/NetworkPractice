@@ -6,6 +6,7 @@ namespace NetworkPractice
     {
         private TileType[,] _grid;
         public int Floors { get; }
+        public int[] FloorRows { get; }
         public int Columns { get; }
         public int Rows { get; }
         public int TileSize { get; } = 64;
@@ -18,6 +19,11 @@ namespace NetworkPractice
         public WorldGrid(int floors, int columns)
         {
             Floors = floors;
+            FloorRows = new int[Floors];
+            for (int i = 1; i <= Floors; i++)
+            {
+                FloorRows[i - 1] = i * _floorSpacing - (_floorSpacing / 2) + _topFloorBuffer;
+            }
             Columns = columns;
             Rows = floors * _floorSpacing + _topFloorBuffer;
             _grid = new TileType[Columns, Rows];
@@ -28,18 +34,18 @@ namespace NetworkPractice
         private void InitializeGrid()
         {
             //First lay the floors
-            for (int i = 1; i <= Floors; i++)
+            for (int i = 0; i < Floors; i++)
             {
-                int floorRow = i * _floorSpacing - (_floorSpacing / 2);
+                int floorRow = FloorRows[i];
                 for (int col = 0; col < Columns; col++)
                 {
-                    _grid[col, floorRow + _topFloorBuffer] = TileType.Floor;
+                    _grid[col, floorRow] = TileType.Floor;
                 }
             }
 
             //Then lay the ladders
-            int topFloorRow = _floorSpacing - (_floorSpacing / 2) + _topFloorBuffer;
-            int bottomFloorRow = Floors * _floorSpacing - (_floorSpacing / 2) + _topFloorBuffer;
+            int topFloorRow = FloorRows[0];
+            int bottomFloorRow = FloorRows[Floors - 1];
             for (int i = topFloorRow; i <= bottomFloorRow; i++)
             {
                 _grid[1, i] = TileType.Ladder;

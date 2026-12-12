@@ -6,6 +6,7 @@ namespace NetworkPractice
     public class WorldState
     {
         public EntityState[] Entities = Array.Empty<EntityState>();
+        public FeatureState[] Features = Array.Empty<FeatureState>();
         public int Tick;
 
         private readonly Dictionary<string, int> _entityIndex = new();
@@ -15,7 +16,7 @@ namespace NetworkPractice
             _entityIndex.Clear();
             for (int i = 0; i < Entities.Length; i++)
             {
-_entityIndex[Entities[i].Id] = i;
+                _entityIndex[Entities[i].Id] = i;
             }
         }
 
