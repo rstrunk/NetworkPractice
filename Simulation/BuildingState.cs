@@ -12,5 +12,10 @@ namespace NetworkPractice
                 //todo: destruction logic
             }
         }
+
+        public void Repair(int amount)
+        {
+            //todo: repair logic that takes max bricks into account
+        }
     }
 }

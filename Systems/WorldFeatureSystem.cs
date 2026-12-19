@@ -36,7 +36,10 @@ namespace NetworkPractice
                 throw new System.ArgumentException($"Invalid floor row for feature placement: {row}");
             }
 
-            if (CheckForOverlap(type, col, row)) return false;
+            //Placement is valid, so let's get a definition
+            FeatureDefinition def = DefinitionRegistry.GetFeatureDefinition(type);
+
+            if (CheckForOverlap(def, col, row)) return false;
 
             switch (type)
             {
@@ -49,12 +52,7 @@ namespace NetworkPractice
                     throw new System.ArgumentException($"Unsupported feature type: {type}");
             }
 
-            FeatureState featureState = new FeatureState
-            {
-                Id = _nextFeatureId++,
-                Type = type,
-                Position = new System.Numerics.Vector2(position.X, position.Y)
-            };
+            FeatureState featureState = InitializeFeatureState(def, position);
             _gameState.Features = _gameState.Features.Append(featureState).ToArray();
             return true;
         }
@@ -117,9 +115,14 @@ namespace NetworkPractice
             }
         }
 
-        public bool CheckForOverlap(FeatureType featureType, int col, int row)
+        private bool CheckForOverlap(FeatureDefinition def, int col, int row)
         {
-            FeatureDefinition def = DefinitionRegistry.GetFeatureDefinition(featureType);
+            // first check for overlap with edges of world
+            //Assume a buffer of 3 tiles from the edges of the world to avoid placing features too close to the boundaries
+            if (col < 3 ||
+                col + def.WidthInTiles > _grid.Columns - 4) //1 for the array, 1 for the boundary, 2 for the ladder
+                return true;
+
             foreach (var existingFeature in _gameState.Features)
             {
                 Point existingGridPos = _grid.PointToTile(new Vector2(existingFeature.Position.X, existingFeature.Position.Y));
@@ -134,6 +137,27 @@ namespace NetworkPractice
                 }
             }
             return false;
+        }
+
+        private FeatureState InitializeFeatureState(FeatureDefinition def, Vector2 position)
+        {
+            if (def is BuildingDefinition building)
+            {
+                return new BuildingState
+                {
+                    Id = _nextFeatureId++,
+                    Type = building.Type,
+                    Position = new System.Numerics.Vector2(position.X, position.Y),
+                    Bricks = building.MaxBricks
+                };
+            }
+            else
+                return new FeatureState
+                {
+                    Id = _nextFeatureId++,
+                    Type = def.Type,
+                    Position = new System.Numerics.Vector2(position.X, position.Y)
+                };
         }
 
         public Vector2 FindSpawnPosition(int floor = 0)
