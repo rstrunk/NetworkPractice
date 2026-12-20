@@ -11,6 +11,7 @@ namespace NetworkPractice
         FootstepLava,
         FootstepPitSide,
         FootstepPitBottom,
-        WallLoop
+        WallLoop,
+        PitLoop
     }
 }

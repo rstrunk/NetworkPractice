@@ -14,6 +14,7 @@ namespace NetworkPractice
 
             //Feature definitions live here
             _featureDefinitions.Add(FeatureType.Wall, new WallDefinition());
+            _featureDefinitions.Add(FeatureType.Pit, new PitDefinition());
         }
 
         public static EntityDefinition GetEntityDefinition(string id)

@@ -45,7 +45,12 @@ namespace NetworkPractice
             {
                 case FeatureType.Wall:
                     {
-                        AddWall(col, row);
+                        AddWall(col, row, def);
+                        break;
+                    }
+                case FeatureType.Pit:
+                    {
+                        AddPit(col, row, def);
                         break;
                     }
                 default:
@@ -72,8 +77,15 @@ namespace NetworkPractice
             switch (featureToRemove.Type)
             {
                 case FeatureType.Wall:
+                {
                     RemoveWall(col, row);
                     break;
+                }
+                case FeatureType.Pit:
+                {
+                    RemovePit(col, row);
+                    break;
+                }
                 default:
                     throw new System.ArgumentException($"Unsupported feature type: {featureToRemove.Type}");
             }
@@ -81,11 +93,9 @@ namespace NetworkPractice
             _gameState.Features = _gameState.Features.Where(f => f.Id != featureId).ToArray();
         }
 
-        private void AddWall(int col, int row)
+        private void AddWall(int col, int row, FeatureDefinition def)
         {
-            FeatureDefinition def = DefinitionRegistry.GetFeatureDefinition(FeatureType.Wall);
-
-            for (int i = col; i < col + def.WidthInTiles; i++)
+                        for (int i = col; i < col + def.WidthInTiles; i++)
             {
                 for (int j = row; j > row - def.HeightInTiles; j--)
                 {
@@ -115,7 +125,39 @@ namespace NetworkPractice
             }
         }
 
-        private bool CheckForOverlap(FeatureDefinition def, int col, int row)
+                private void AddPit(int col, int row, FeatureDefinition def)
+        {
+                        for (int i = col; i < col + def.WidthInTiles; i++)
+            {
+                for (int j = row; j < row + def.HeightInTiles; j++)
+                {
+                    if (j == row + (def.HeightInTiles - 1))
+                        _grid.SetTile(i, j, TileType.PitBottom);
+                    else if (i == col || i == col + def.WidthInTiles - 1)
+                        _grid.SetTile(i, j, TileType.PitSide);
+                    else
+                        _grid.SetTile(i, j, TileType.Empty);
+                }
+            }
+        }
+
+        private void RemovePit(int col, int row)
+        {
+            FeatureDefinition def = DefinitionRegistry.GetFeatureDefinition(FeatureType.Pit);
+
+            for (int i = col; i < col + def.WidthInTiles; i++)
+            {
+                for (int j = row; j < row + def.HeightInTiles; j++)
+                {
+                    if (j == row)
+                        _grid.SetTile(i, j, TileType.Floor);
+                    else
+                        _grid.SetTile(i, j, TileType.Empty);
+                }
+            }
+        }
+
+private bool CheckForOverlap(FeatureDefinition def, int col, int row)
         {
             // first check for overlap with edges of world
             //Assume a buffer of 3 tiles from the edges of the world to avoid placing features too close to the boundaries
