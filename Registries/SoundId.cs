@@ -6,9 +6,12 @@ namespace NetworkPractice
         FootstepFloor,
         FootstepLadder,
         FootstepWall,
+        FootstepWallSide,
         FootstepIce,
         FootstepLava,
-        FootstepPitWall,
-        FootstepPitBottom
+        FootstepPitSide,
+        FootstepPitBottom,
+        WallLoop,
+        PitLoop
     }
 }

@@ -24,3 +24,6 @@ Content/obj/
 # OS
 Thumbs.db
 .DS_Store
+
+# Claude AI local settings
+.claude/
