@@ -3,7 +3,11 @@ using System.Collections.Generic;
 
 namespace NetworkPractice
 {
-    public class WorldState
+    /// <summary>
+/// Holds the current states of entities and features at a given simulation tick.
+/// It does not apply logic to its contents; it only keeps a record of them.
+/// </summary>
+public class WorldState
     {
         public EntityState[] Entities = Array.Empty<EntityState>();
         public FeatureState[] Features = Array.Empty<FeatureState>();
@@ -11,6 +15,10 @@ namespace NetworkPractice
 
         private readonly Dictionary<string, int> _entityIndex = new();
 
+        /// <summary>
+/// Call this after adding, removing, replacing or reordering Entities,
+/// or TryGetEntity will return inaccurate information.
+/// </summary>
         public void RebuildIndex()
         {
             _entityIndex.Clear();
@@ -31,7 +39,12 @@ namespace NetworkPractice
             return false;
         }
 
-        public WorldState Clone()
+/// <summary>
+/// Creates an independent, deep copy for server-client comparisons,
+/// so later changes to the live state don't affect it.
+/// Note: new fields on WorldState or its contained states must be explicitly included here.
+/// </summary>
+         public WorldState Clone()
         {
             WorldState clone = new WorldState();
             clone.Tick = Tick;

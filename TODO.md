@@ -73,6 +73,7 @@ Start at: WorldFeatureSystem.cs
 Notes:
 
 * The methods that create these features exist, but the game never creates WorldFeatureSystem.
+* Note: WorldState.Clone() doesn't copy Features. Decide whether it should.
 
 ## Parked
 
@@ -132,3 +133,33 @@ Waiting because: nothing depends on it yet.
 Notes:
 
 * This would stop anything from changing them by accident.
+
+
+### Add clone methods to the base state classes
+
+Waiting because: Further exploration needed.
+
+Notes:
+
+* May be helpful when cloning WorldState fields
+
+Possible implementation:
+public EntityState Clone()
+{
+    return (EntityState)MemberwiseClone();
+}
+
+### Make sure TryGetEntity works on every WorldState
+
+Done when: every WorldState that gets searched has an up-to-date index.
+
+* Start at: WorldState.cs
+* Note: only Clone() calls RebuildIndex(). Used by the audio manager and FootstepTracker, among others.
+
+### Make the client correct itself against the server
+
+Done when: a state received from the server can be searched, and reconciliation runs.
+
+* Start at: PacketSerializer.ReadWorldState
+* Note: received states are never indexed, so TryGetEntity always fails in ClientSimulation.OnServerStateReceived. Affects main and SessionManager.
+* Note: reconciliation may never have run, so expect new bugs once it does.
