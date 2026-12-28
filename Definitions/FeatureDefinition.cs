@@ -1,11 +1,11 @@
 namespace NetworkPractice
 {
-    public class FeatureDefinition
+    public abstract class FeatureDefinition
     {
         public int WidthInTiles;
         public int HeightInTiles;
         public bool SafeToSpawn;
         public SoundId Sound;
-        public FeatureType Type;
+        public abstract FeatureType Type { get; }
     }
 }

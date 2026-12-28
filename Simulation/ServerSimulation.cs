@@ -28,7 +28,7 @@ namespace NetworkPractice
         //used for networked play
         private void SpawnPlayer(LiteNetLib.NetPeer peer)
         {
-            string entityId = SpawnEntity(EntityTypes.Player);
+            string entityId = SpawnEntity(EntityType.Player);
             PlayerRoster.Add(new PlayerRosterEntry(peer, entityId));
 
             // Send PlayerJoined packet to the connecting client
@@ -38,19 +38,19 @@ namespace NetworkPractice
         //used for solo play
         public (string, WorldState) SpawnLocalPlayer()
         {
-            string entityId = SpawnEntity(EntityTypes.Player);
+            string entityId = SpawnEntity(EntityType.Player);
             PlayerRoster.Add(new PlayerRosterEntry(null, entityId));
             return (entityId, _localSimulation.GameState);
         }
 
-        private string SpawnEntity(EntityTypes entityType)
+        private string SpawnEntity(EntityType entityType)
         {
             string entityId = $"{entityType.ToString().ToLower()} {_nextEntityId}"; //Todo: remove once we have proper spawning logic
 
             EntityState newPlayer = new EntityState
             {
                 Id = entityId,
-                Type = "player", //todo: make integer in EntityState and use enum
+                Type = entityType, 
                 Position = new System.Numerics.Vector2(100, 200), // placeholder spawn
                 Velocity = System.Numerics.Vector2.Zero,
                 FacingDirection = 1,
