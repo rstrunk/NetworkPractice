@@ -10,7 +10,7 @@ namespace NetworkPractice
             return new EntityState
             {
                 Id = reader.GetString(),
-                Type = reader.GetString(),
+                Type = (EntityType)reader.GetInt(),
                 Position = new System.Numerics.Vector2(reader.GetFloat(), reader.GetFloat()),
                 Velocity = new System.Numerics.Vector2(reader.GetFloat(), reader.GetFloat()),
                 FacingDirection = reader.GetInt(),
@@ -25,7 +25,7 @@ namespace NetworkPractice
         public void WriteEntity(NetDataWriter writer, EntityState entity)
         {
             writer.Put(entity.Id ?? "");
-            writer.Put(entity.Type ?? "");
+            writer.Put((int)entity.Type);
             writer.Put(entity.Position.X);
             writer.Put(entity.Position.Y);
             writer.Put(entity.Velocity.X);
