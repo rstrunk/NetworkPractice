@@ -17,7 +17,7 @@ namespace NetworkPractice
             _featureDefinitions.Add(FeatureType.Pit, new PitDefinition());
         }
 
-        public static EntityDefinition GetEntityDefinition(string id)
+        public static EntityDefinition GetEntityDefinition(EntityType id)
         {
             if (_entityDefinitions.TryGetValue(id, out var def))
                 return def;

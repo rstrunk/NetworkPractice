@@ -30,7 +30,7 @@ namespace NetworkPractice
 
         private void ApplyInput(EntityState entity, ControllerInput input)
         {
-            if (DefinitionRegistry.GetEntityDefinition(entity.Type ?? "") is ControllableDefinition controllable)
+            if (DefinitionRegistry.GetEntityDefinition(entity.Type) is ControllableDefinition controllable)
             {
                 if (input.MoveRight)
                     entity.Velocity.X = controllable.MoveSpeed;

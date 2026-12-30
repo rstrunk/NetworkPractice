@@ -57,7 +57,7 @@ namespace NetworkPractice
 
         private void ResolveEntityTileCollisions(EntityState entity, float deltaTime)
         {
-            if (DefinitionRegistry.GetEntityDefinition(entity.Type ?? "") is not EntityDefinition definition)
+            if (DefinitionRegistry.GetEntityDefinition(entity.Type) is not EntityDefinition definition)
                 return;
 
             Vector2 intendedPosition = entity.Position + (entity.Velocity * deltaTime);
@@ -102,9 +102,9 @@ namespace NetworkPractice
 
         private void ResolveEntityCollision(EntityState a, EntityState b)
         {
-            if (DefinitionRegistry.GetEntityDefinition(a.Type ?? "") is not EntityDefinition definitionA)
+            if (DefinitionRegistry.GetEntityDefinition(a.Type) is not EntityDefinition definitionA)
                 return;
-            if (DefinitionRegistry.GetEntityDefinition(b.Type ?? "") is not EntityDefinition definitionB)
+            if (DefinitionRegistry.GetEntityDefinition(b.Type) is not EntityDefinition definitionB)
                 return;
 
             // Skip if either entity is passable
@@ -181,7 +181,7 @@ namespace NetworkPractice
 
         private bool IsOnClimbable(EntityState entity)
         {
-            if (DefinitionRegistry.GetEntityDefinition(entity.Type ?? "") is not EntityDefinition definition)
+            if (DefinitionRegistry.GetEntityDefinition(entity.Type) is not EntityDefinition definition)
                 return false;
 
             var (topLeft, topRight, bottomLeft, bottomRight) = GetBounds(entity.Position, definition);
