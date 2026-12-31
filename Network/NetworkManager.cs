@@ -13,7 +13,7 @@ namespace NetworkPractice
         private NetPeer? _serverPeer;
         public event Action<ControllerInput>? ControllerInputReceived;
         public event Action<WorldState>? WorldStateReceived;
-        public event Action<string, WorldState>? PlayerJoined;
+        public event Action<int, WorldState>? PlayerJoined;
         private readonly PacketSerializer _serializer = new();
 
         public bool IsServer { get; private set; }
@@ -59,7 +59,7 @@ namespace NetworkPractice
                 _serverPeer = peer;
         }
 
-        public void SendPlayerJoined(LiteNetLib.NetPeer peer, string entityId, WorldState state)
+        public void SendPlayerJoined(LiteNetLib.NetPeer peer, int entityId, WorldState state)
         {
             _writer.Reset();
             _serializer.WritePlayerJoined(_writer, entityId, state);

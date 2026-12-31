@@ -4,7 +4,7 @@ namespace NetworkPractice
 {
     public class EntityState
     {
-        public required string Id;
+        public required int Id;
         public required EntityType Type;
         public Vector2 Position;
         public Vector2 Velocity;

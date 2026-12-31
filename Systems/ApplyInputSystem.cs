@@ -12,18 +12,17 @@ namespace NetworkPractice
             _gameState = gameState;
         }
 
-        public void Update(ControllerInput[] inputs)
+                public void Update(ControllerInput[] inputs)
         {
-            Dictionary<string, ControllerInput> inputMap = new();
+            Dictionary<int, ControllerInput> inputMap = new();
             foreach (ControllerInput input in inputs)
             {
-                if (input.EntityId != null)
-                    inputMap[input.EntityId] = input;
+                inputMap[input.EntityId] = input;
             }
 
             foreach (EntityState entity in _gameState.Entities)
             {
-                if (inputMap.TryGetValue(entity.Id ?? "", out ControllerInput input))
+                if (inputMap.TryGetValue(entity.Id, out ControllerInput input))
                     ApplyInput(entity, input);
             }
         }

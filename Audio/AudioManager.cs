@@ -11,11 +11,11 @@ namespace NetworkPractice
         private readonly AudioCalculator _calculator;
         private float _maxHearingDistance = 800f;
 
-        private readonly List<(string EntityId, SoundId Sound)> _deadTrackingCache = new List<(string EntityId, SoundId Sound)>();
-        private readonly List<(string EmitterId, SoundId Sound)> _deadStaticCache = new List<(string EmitterId, SoundId Sound)>();
+        private readonly List<(int EntityId, SoundId Sound)> _deadTrackingCache = new List<(int EntityId, SoundId Sound)>();
+                private readonly List<(int EmitterId, SoundId Sound)> _deadStaticCache = new List<(int EmitterId, SoundId Sound)>();
 
-        private readonly Dictionary<(string EntityId, SoundId Sound), SoundEffectInstance> _trackingSounds
-            = new Dictionary<(string EntityId, SoundId Sound), SoundEffectInstance>();
+        private readonly Dictionary<(int EntityId, SoundId Sound), SoundEffectInstance> _trackingSounds
+            = new Dictionary<(int EntityId, SoundId Sound), SoundEffectInstance>();
 
         private readonly Dictionary<(int EmitterId, SoundId Sound), (SoundEffectInstance Instance, Vector2 Position)> _staticLoops
             = new Dictionary<(int EmitterId, SoundId Sound), (SoundEffectInstance Instance, Vector2 Position)>();
@@ -48,7 +48,6 @@ namespace NetworkPractice
             _currentPlayerPosition = playerPosition;
 
             // Events drop directly into their respective OnEvent callbacks the frame they happen.
-
             UpdateSpatialLoops(gameState, playerPosition);
         }
 
@@ -64,7 +63,7 @@ namespace NetworkPractice
                 {
                     Type = AudioEventType.TrackingSpatial,
                     Sound = tile.FootstepSound.Value,
-                    EntityId = data.EntityId.ToString(),
+                    EntityId = data.EntityId,
                     Looping = false
                 };
 

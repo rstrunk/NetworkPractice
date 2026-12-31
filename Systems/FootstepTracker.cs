@@ -6,7 +6,7 @@ namespace NetworkPractice
     public class FootstepTracker
     {
         private float unitsPerStep = 32f;
-        private readonly Dictionary<string, float> _distanceTrackers = new();
+        private readonly Dictionary<int, float> _distanceTrackers = new();
         private WorldState _lastState;
         private WorldGrid _grid;
 
@@ -17,8 +17,7 @@ namespace NetworkPractice
             {
                 foreach (var entity in _lastState.Entities)
                 {
-                    if (entity.Id != null)
-                        _distanceTrackers[entity.Id] = 0f;
+                                            _distanceTrackers[entity.Id] = 0f;
                 }
             }
             _grid = grid;

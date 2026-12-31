@@ -7,7 +7,7 @@ namespace NetworkPractice
     {
         public AudioEventType Type { get; init; }
         public SoundId Sound { get; init; }
-        public string EntityId { get; init; }
+        public int EntityId { get; init; }
         public int StaticEmitterId { get; init; }
         public Vector2 Position { get; init; }
         public bool Looping { get; init; }
@@ -40,7 +40,7 @@ namespace NetworkPractice
         }
 
         // Tracking Spatial — spatial sound that follows an entity each frame.
-        public static AudioEvent TrackingSpatial(SoundId sound, string entityId, bool looping = false)
+        public static AudioEvent TrackingSpatial(SoundId sound, int entityId, bool looping = false)
         {
             return new AudioEvent
             {
@@ -51,7 +51,7 @@ namespace NetworkPractice
             };
         }
 
-        public static AudioEvent StopTracking(SoundId sound, string entityId)
+        public static AudioEvent StopTracking(SoundId sound, int entityId)
         {
             return new AudioEvent
             {

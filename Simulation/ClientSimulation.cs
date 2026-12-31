@@ -10,8 +10,8 @@ namespace NetworkPractice
         private WorldState? _latestState;
         private readonly WorldGrid _grid;
 
-        private string? _controlledEntityId;
-        public string? ControlledEntityId => _controlledEntityId;
+        private int? _controlledEntityId;
+        public int? ControlledEntityId => _controlledEntityId;
         private readonly List<(int Tick, ControllerInput Input)> _inputHistory = new();
         private const float ReconciliationThreshold = 0.01f;
         private const int MaxHistorySize = 60;
@@ -24,7 +24,7 @@ namespace NetworkPractice
             _networkManager.PlayerJoined += OnPlayerJoined;
         }
 
-        public ClientSimulation(WorldState initialState, string controlledEntityId, WorldGrid grid)
+        public ClientSimulation(WorldState initialState, int controlledEntityId, WorldGrid grid)
         {
             _latestState = initialState;
             _controlledEntityId = controlledEntityId;
@@ -37,13 +37,13 @@ namespace NetworkPractice
             if (_networkManager != null)
                 _networkManager.PollEvents();
 
-            if (_localSimulation == null || _controlledEntityId == null)
+            if (_localSimulation == null || _controlledEntityId is not int controlledId)
                 return null;
 
             if (localInputs.Length > 0)
             {
                 ControllerInput input = localInputs[0];
-                input.EntityId = _controlledEntityId;
+                input.EntityId = controlledId;
                 localInputs = new ControllerInput[] { input };
 
                 _inputHistory.Add((_localSimulation.GameState.Tick, input));
@@ -58,7 +58,7 @@ namespace NetworkPractice
             return _localSimulation.Update(localInputs, deltaTime);
         }
 
-        private void OnPlayerJoined(string entityId, WorldState state)
+        private void OnPlayerJoined(int entityId, WorldState state)
         {
             _controlledEntityId = entityId;
             _latestState = state.Clone();
@@ -70,13 +70,13 @@ namespace NetworkPractice
             if (_latestState == null || serverState.Tick > _latestState.Tick)
                 _latestState = serverState.Clone();
 
-            if (_localSimulation == null)
+            if (_localSimulation == null || _controlledEntityId is not int controlledId)
                 return;
 
-            if (!serverState.TryGetEntity(_controlledEntityId!, out EntityState serverEntity))
+            if (!serverState.TryGetEntity(controlledId, out EntityState serverEntity))
                 return;
 
-            if (!_localSimulation.GameState.TryGetEntity(_controlledEntityId!, out EntityState predictedEntity))
+            if (!_localSimulation.GameState.TryGetEntity(controlledId, out EntityState predictedEntity))
                 return;
 
             float positionError = System.Numerics.Vector2.Distance(serverEntity.Position, predictedEntity.Position);

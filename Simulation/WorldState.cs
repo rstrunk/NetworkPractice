@@ -9,7 +9,7 @@ namespace NetworkPractice
         public FeatureState[] Features = Array.Empty<FeatureState>();
         public int Tick;
 
-        private readonly Dictionary<string, int> _entityIndex = new();
+        private readonly Dictionary<int, int> _entityIndex = new();
 
         public void RebuildIndex()
         {
@@ -20,7 +20,7 @@ namespace NetworkPractice
             }
         }
 
-        public bool TryGetEntity(string id, out EntityState entity)
+        public bool TryGetEntity(int id, out EntityState entity)
         {
             if (_entityIndex.TryGetValue(id, out int index))
             {

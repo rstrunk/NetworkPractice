@@ -9,7 +9,7 @@ namespace NetworkPractice
         private readonly NetworkManager? _networkManager; //null if single player
         private readonly InputBuffer _inputBuffer;
         public WorldGrid Grid;
-        private int _nextEntityId = 0;
+        private int _nextEntityId = 1;
         public List<PlayerRosterEntry> PlayerRoster = new List<PlayerRosterEntry>();
 
         public ServerSimulation(NetworkManager? networkManager, InputBuffer inputBuffer)
@@ -28,7 +28,7 @@ namespace NetworkPractice
         //used for networked play
         private void SpawnPlayer(LiteNetLib.NetPeer peer)
         {
-            string entityId = SpawnEntity(EntityType.Player);
+            int entityId = SpawnEntity(EntityType.Player);
             PlayerRoster.Add(new PlayerRosterEntry(peer, entityId));
 
             // Send PlayerJoined packet to the connecting client
@@ -36,16 +36,16 @@ namespace NetworkPractice
         }
 
         //used for solo play
-        public (string, WorldState) SpawnLocalPlayer()
+        public (int , WorldState) SpawnLocalPlayer()
         {
-            string entityId = SpawnEntity(EntityType.Player);
+            int entityId = SpawnEntity(EntityType.Player);
             PlayerRoster.Add(new PlayerRosterEntry(null, entityId));
             return (entityId, _localSimulation.GameState);
         }
 
-        private string SpawnEntity(EntityType entityType)
+        private int SpawnEntity(EntityType entityType)
         {
-            string entityId = $"{entityType.ToString().ToLower()} {_nextEntityId}"; //Todo: remove once we have proper spawning logic
+            int entityId = _nextEntityId++;
 
             EntityState newPlayer = new EntityState
             {
@@ -67,13 +67,13 @@ namespace NetworkPractice
             Array.Copy(current, updated, current.Length);
             updated[current.Length] = newPlayer;
             _localSimulation.GameState.Entities = updated;
-            _nextEntityId++;
+            _localSimulation.GameState.RebuildIndex();
             return entityId;
         }
 
         public WorldState? Update(ControllerInput[] localInputs, float deltaTime)
         {
-            _networkManager.PollEvents();
+            _networkManager?.PollEvents();
             int tick = _localSimulation.GameState.Tick;
 
             foreach (ControllerInput input in localInputs)
@@ -83,7 +83,7 @@ namespace NetworkPractice
 
             WorldState? newState = _localSimulation.Update(_inputBuffer.GetReadyInputs(tick), deltaTime);
             if (newState != null)
-                _networkManager.SendWorldState(newState);
+                _networkManager?.SendWorldState(newState);
             return newState;
         }
     }

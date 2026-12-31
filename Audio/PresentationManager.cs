@@ -18,13 +18,15 @@ namespace NetworkPractice
             _footstepTracker = new FootstepTracker(state, grid);
         }
 
-        public void Update(WorldState state, string? controlledEntityId)
+        public void Update(WorldState state, int? controlledEntityId)
         {
             _footstepTracker?.Update(state);
-            if (controlledEntityId != null && state.TryGetEntity(controlledEntityId, out var entity))
+
+            if (controlledEntityId is int controlledId && state.TryGetEntity(controlledId, out var entity))
             {
                 _lastListenerPosition = entity.Position;
             }
+
             _audioManager.Update(state, _lastListenerPosition);
         }
     }

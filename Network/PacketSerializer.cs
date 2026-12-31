@@ -9,7 +9,7 @@ namespace NetworkPractice
         {
             return new EntityState
             {
-                Id = reader.GetString(),
+                Id = reader.GetInt(),
                 Type = (EntityType)reader.GetInt(),
                 Position = new System.Numerics.Vector2(reader.GetFloat(), reader.GetFloat()),
                 Velocity = new System.Numerics.Vector2(reader.GetFloat(), reader.GetFloat()),
@@ -24,7 +24,7 @@ namespace NetworkPractice
 
         public void WriteEntity(NetDataWriter writer, EntityState entity)
         {
-            writer.Put(entity.Id ?? "");
+            writer.Put(entity.Id);
             writer.Put((int)entity.Type);
             writer.Put(entity.Position.X);
             writer.Put(entity.Position.Y);
@@ -43,7 +43,7 @@ namespace NetworkPractice
         {
             return new ControllerInput
             {
-                EntityId = reader.GetString(),
+                EntityId = reader.GetInt(),
                 MoveLeft = reader.GetBool(),
                 MoveRight = reader.GetBool(),
                 Jump = reader.GetBool()
@@ -52,7 +52,7 @@ namespace NetworkPractice
 
         private void WriteControllerInputPayload(NetDataWriter writer, ControllerInput input)
 {
-    writer.Put(input.EntityId ?? "");
+    writer.Put(input.EntityId);
     writer.Put(input.MoveLeft);
     writer.Put(input.MoveRight);
     writer.Put(input.Jump);
@@ -92,16 +92,16 @@ public void WriteWorldState(NetDataWriter writer, WorldState state)
     WriteWorldStatePayload(writer, state);
 }
 
-public void WritePlayerJoined(NetDataWriter writer, string entityId, WorldState state)
+public void WritePlayerJoined(NetDataWriter writer, int entityId, WorldState state)
 {
     writer.Put((byte)PacketTypes.PlayerJoined);
     writer.Put(entityId);
     WriteWorldStatePayload(writer, state);
 }        
 
-public (string entityId, WorldState state) ReadPlayerJoined(NetPacketReader reader)
+public (int entityId, WorldState state) ReadPlayerJoined(NetPacketReader reader)
 {
-    string entityId = reader.GetString();
+    int entityId = reader.GetInt();
     WorldState state = ReadWorldState(reader);
     return (entityId, state);
 }
