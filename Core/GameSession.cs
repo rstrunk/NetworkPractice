@@ -7,18 +7,16 @@ public class GameSession
 {
     private enum SessionState { Unstarted, Lobby, Playing }
     private SessionState _state = SessionState.Unstarted;
-    private PresentationManager _presentationManager;
+    private readonly PresentationManager _presentationManager;
     private NetworkManager? _networkManager;
-    private AudioManager _audioManager;
     private ClientSimulation? _simulation;
     private ServerSimulation? _serverSimulation;
-    private Controller _controller = new Controller();
+    private readonly Controller _controller = new Controller();
     private KeyboardState _previousKeyboardState;
-    
+
     public GameSession()
     {
         _presentationManager = new PresentationManager();
-        _audioManager = new AudioManager();
     }
 
     public void Update(KeyboardState keyboardState, float deltaTime)
@@ -29,7 +27,7 @@ public class GameSession
             {
                 _networkManager = new NetworkManager();
                 _networkManager.StartServer(12345);
-_serverSimulation = new ServerSimulation(_networkManager, new InputBuffer());
+                _serverSimulation = new ServerSimulation(_networkManager, new InputBuffer());
                 _state = SessionState.Lobby;
             }
             if (keyboardState.IsKeyDown(Keys.J))
@@ -41,11 +39,11 @@ _serverSimulation = new ServerSimulation(_networkManager, new InputBuffer());
             if (keyboardState.IsKeyDown(Keys.S))
             {
                 _serverSimulation = new ServerSimulation(_networkManager, new InputBuffer());
-_state = SessionState.Lobby;
+                _state = SessionState.Lobby;
             }
         }
 
-if(_state == SessionState.Lobby)
+        if (_state == SessionState.Lobby)
         {
             if (_serverSimulation != null && _networkManager == null) //single player path
             {
@@ -58,16 +56,17 @@ if(_state == SessionState.Lobby)
 
         if (_state == SessionState.Playing)
         {
+            if (_simulation == null)
+                throw new InvalidOperationException("Entered Playing without a ClientSimulation.");
+
             ControllerInput localInput = _controller.Update(keyboardState, _previousKeyboardState);
             WorldState? state = _simulation.Update(new ControllerInput[] { localInput }, deltaTime);
             if (state?.Entities != null && state.Entities.Length > 0)
             {
                 Console.WriteLine($"Tick: {state.Tick} Position: {state.Entities[0].Position}, Velocity {state.Entities[0].Velocity}, Grounded {state.Entities[0].Grounded}");
-                _presentationManager.Update(state);
-                _audioManager.Update(state, state.Entities[0].Position);
+                _presentationManager.Update(state, _simulation.ControlledEntityId);
             }
         }
-
         _previousKeyboardState = keyboardState;
     }
 }
