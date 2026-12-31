@@ -12,7 +12,7 @@ public class GameSession
     private AudioManager _audioManager;
     private ClientSimulation? _simulation;
     private ServerSimulation? _serverSimulation;
-    private Controller _controller = new Controller("player_1");
+    private Controller _controller = new Controller();
     private KeyboardState _previousKeyboardState;
     
     public GameSession()
