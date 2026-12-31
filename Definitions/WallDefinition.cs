@@ -2,14 +2,15 @@ namespace NetworkPractice
 {
     public class WallDefinition : BuildingDefinition
     {
+        public override FeatureType Type => FeatureType.Wall;
+        
         public WallDefinition()
         {
             WidthInTiles = 6;
             HeightInTiles = 6;
             SafeToSpawn = false;
             Sound = SoundId.WallLoop;
-            Type = FeatureType.Wall;
-            MaxBricks = 50;
+             MaxBricks = 50;
         }
     }
 }

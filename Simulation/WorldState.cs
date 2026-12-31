@@ -13,7 +13,7 @@ public class WorldState
         public FeatureState[] Features = Array.Empty<FeatureState>();
         public int Tick;
 
-        private readonly Dictionary<string, int> _entityIndex = new();
+        private readonly Dictionary<int, int> _entityIndex = new();
 
         /// <summary>
 /// Call this after adding, removing, replacing or reordering Entities,
@@ -28,7 +28,7 @@ public class WorldState
             }
         }
 
-        public bool TryGetEntity(string id, out EntityState entity)
+        public bool TryGetEntity(int id, out EntityState entity)
         {
             if (_entityIndex.TryGetValue(id, out int index))
             {

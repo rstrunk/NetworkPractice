@@ -2,6 +2,8 @@ namespace NetworkPractice
 {
     public class PlayerDefinition : ControllableDefinition
     {
+        public override EntityType Type => EntityType.Player;
+
         public PlayerDefinition()
         {
             WidthInTiles = 1;

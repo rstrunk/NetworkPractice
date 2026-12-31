@@ -42,6 +42,8 @@ namespace NetworkPractice
 
         /// <summary>
         /// Broadcast a single event struct to every system listening for it.
+        ///                 Subscribers should only unsubscribe themselves during the callback.
+
         /// </summary>
         public static void Publish<T>(T eventData) where T : struct
         {
@@ -52,6 +54,7 @@ namespace NetworkPractice
                 var list = (List<IEventListener<T>>)subscriberList;
 
                 // Loop backwards so if a subscriber unsubs during the callback, it won't crash
+                // Subscribers should only unsubscribe themselves during the callback.
                 for (int i = list.Count - 1; i >= 0; i--)
                 {
                     list[i].OnEvent(eventData);

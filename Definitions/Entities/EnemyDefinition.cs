@@ -1,6 +1,6 @@
 namespace NetworkPractice
 {
-    public class EnemyDefinition : ControllableDefinition
+    public abstract class EnemyDefinition : ControllableDefinition
     {
     }
 }

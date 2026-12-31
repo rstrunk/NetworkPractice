@@ -13,12 +13,11 @@ namespace NetworkPractice
         private NetPeer? _serverPeer;
         public event Action<ControllerInput>? ControllerInputReceived;
         public event Action<WorldState>? WorldStateReceived;
-        public event Action<string, WorldState>? PlayerJoined;
+        public event Action<int, WorldState>? PlayerJoined;
         private readonly PacketSerializer _serializer = new();
 
         public bool IsServer { get; private set; }
-        private int _nextPlayerId = 2; // host is always 1
-        public Action<NetPeer, int>? OnPlayerConnected;
+        public Action<NetPeer>? OnPlayerConnected;
 
         public NetworkManager()
         {
@@ -51,22 +50,21 @@ namespace NetworkPractice
         // --- INetEventListener callbacks ---
 
         public void OnPeerConnected(NetPeer peer)
-{
-    if (IsServer)
-    {
-        int assignedId = _nextPlayerId++;
-        OnPlayerConnected?.Invoke(peer, assignedId);
-    }
-    else
-        _serverPeer = peer;
-}
+        {
+            if (IsServer)
+            {
+                OnPlayerConnected?.Invoke(peer);
+            }
+            else
+                _serverPeer = peer;
+        }
 
-public void SendPlayerJoined(LiteNetLib.NetPeer peer, string entityId, WorldState state)
-{
-    _writer.Reset();
-    _serializer.WritePlayerJoined(_writer, entityId, state);
-    peer.Send(_writer, DeliveryMethod.ReliableOrdered);
-}
+        public void SendPlayerJoined(LiteNetLib.NetPeer peer, int entityId, WorldState state)
+        {
+            _writer.Reset();
+            _serializer.WritePlayerJoined(_writer, entityId, state);
+            peer.Send(_writer, DeliveryMethod.ReliableOrdered);
+        }
 
         public void OnPeerDisconnected(NetPeer peer, DisconnectInfo disconnectInfo)
         {
@@ -84,10 +82,10 @@ public void SendPlayerJoined(LiteNetLib.NetPeer peer, string entityId, WorldStat
                 case (byte)PacketTypes.WorldState:
                     WorldStateReceived?.Invoke(_serializer.ReadWorldState(reader));
                     break;
-                    case (byte)PacketTypes.PlayerJoined:
-    var (entityId, state) = _serializer.ReadPlayerJoined(reader);
-    PlayerJoined?.Invoke(entityId, state);
-    break;
+                case (byte)PacketTypes.PlayerJoined:
+                    var (entityId, state) = _serializer.ReadPlayerJoined(reader);
+                    PlayerJoined?.Invoke(entityId, state);
+                    break;
             }
             reader.Recycle();
         }

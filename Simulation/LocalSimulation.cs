@@ -6,17 +6,20 @@ namespace NetworkPractice
     public class LocalSimulation : ISimulation
     {
         public WorldState GameState;
-        private WorldGrid _grid;        
+        private WorldGrid _grid;
         private ApplyInputSystem _applyInputSystem;
         private ResolveMovementSystem _resolveMovementSystem;
 
-        public LocalSimulation(WorldState gameState, WorldGrid grid)
+        public LocalSimulation(WorldGrid grid, WorldState? initialState = null)
         {
-            GameState = gameState;
+            if (initialState == null) //multiplayer path
+                GameState = new WorldState();
+            else
+                GameState = initialState;
             _grid = grid;
-            
-            _applyInputSystem = new ApplyInputSystem(gameState);
-            _resolveMovementSystem = new ResolveMovementSystem(_grid, gameState);
+
+            _applyInputSystem = new ApplyInputSystem(GameState);
+            _resolveMovementSystem = new ResolveMovementSystem(_grid, GameState);
         }
 
         public WorldState? Update(ControllerInput[] controllerInputs, float deltaTime)

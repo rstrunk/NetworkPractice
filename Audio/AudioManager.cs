@@ -11,11 +11,11 @@ namespace NetworkPractice
         private readonly AudioCalculator _calculator;
         private float _maxHearingDistance = 800f;
 
-        private readonly List<(string EntityId, SoundId Sound)> _deadTrackingCache = new List<(string EntityId, SoundId Sound)>();
-        private readonly List<(string EmitterId, SoundId Sound)> _deadStaticCache = new List<(string EmitterId, SoundId Sound)>();
+        private readonly List<(int EntityId, SoundId Sound)> _deadTrackingCache = new List<(int EntityId, SoundId Sound)>();
+        private readonly List<(int EmitterId, SoundId Sound)> _deadStaticCache = new List<(int EmitterId, SoundId Sound)>();
 
-        private readonly Dictionary<(string EntityId, SoundId Sound), SoundEffectInstance> _trackingSounds
-            = new Dictionary<(string EntityId, SoundId Sound), SoundEffectInstance>();
+        private readonly Dictionary<(int EntityId, SoundId Sound), SoundEffectInstance> _trackingSounds
+            = new Dictionary<(int EntityId, SoundId Sound), SoundEffectInstance>();
 
         private readonly Dictionary<(int EmitterId, SoundId Sound), (SoundEffectInstance Instance, Vector2 Position)> _staticLoops
             = new Dictionary<(int EmitterId, SoundId Sound), (SoundEffectInstance Instance, Vector2 Position)>();
@@ -48,7 +48,6 @@ namespace NetworkPractice
             _currentPlayerPosition = playerPosition;
 
             // Events drop directly into their respective OnEvent callbacks the frame they happen.
-
             UpdateSpatialLoops(gameState, playerPosition);
         }
 
@@ -57,16 +56,14 @@ namespace NetworkPractice
             if (_currentGameState == null) return;
             if (Vector2.Distance(_currentPlayerPosition, data.Position) > _maxHearingDistance) return; // Todo: move this to the presentation layer, so we don't even send the event if it's too far away.
 
-            //EntityDefinition definition = DefinitionRegistry.GetEntityDefinition(data.EntityType);
             TileDefinition tile = TileRegistry.Get(data.SurfaceType);
-            // Map the gameplay fact into a localized AudioEvent struct
             if (tile.FootstepSound.HasValue)
             {
                 AudioEvent ev = new AudioEvent
                 {
                     Type = AudioEventType.TrackingSpatial,
                     Sound = tile.FootstepSound.Value,
-                    EntityId = data.EntityId.ToString(),
+                    EntityId = data.EntityId,
                     Looping = false
                 };
 
@@ -188,7 +185,53 @@ namespace NetworkPractice
 
         private void UpdateSpatialLoops(WorldState gameState, Vector2 playerPosition)
         {
-            // ... your optimized spatial logic loop continues here completely untouched ...
+            _deadTrackingCache.Clear();
+            _deadStaticCache.Clear();
+            foreach (var kvp in _trackingSounds)
+            {
+                if (kvp.Value.State == SoundState.Stopped)
+                {
+                    _deadTrackingCache.Add(kvp.Key);
+                    continue;
+                }
+                if (gameState.TryGetEntity(kvp.Key.EntityId, out EntityState entity))
+                {
+                    Vector2 entPos = new Vector2(entity.Position.X, entity.Position.Y);
+                    AudioParameters runtimeParams = _calculator.CalculateSpatialProperties(playerPosition, entPos);
+                    kvp.Value.Volume = runtimeParams.Volume;
+                    kvp.Value.Pan = runtimeParams.Pan;
+                    kvp.Value.Pitch = runtimeParams.Pitch;
+                }
+                else
+                {
+                    _deadTrackingCache.Add(kvp.Key);
+                }
+            }
+            for (int i = 0; i < _deadTrackingCache.Count; i++)
+            {
+                var key = _deadTrackingCache[i];
+                _trackingSounds[key].Dispose();
+                _trackingSounds.Remove(key);
+            }
+            // Pass B: Update static environment emitters
+            foreach (var kvp in _staticLoops)
+            {
+                if (kvp.Value.Instance.State == SoundState.Stopped)
+                {
+                    _deadStaticCache.Add(kvp.Key);
+                    continue;
+                }
+                AudioParameters runtimeParams = _calculator.CalculateSpatialProperties(playerPosition, kvp.Value.Position);
+                kvp.Value.Instance.Volume = runtimeParams.Volume;
+                kvp.Value.Instance.Pan = runtimeParams.Pan;
+                kvp.Value.Instance.Pitch = runtimeParams.Pitch;
+            }
+            for (int i = 0; i < _deadStaticCache.Count; i++)
+            {
+                var key = _deadStaticCache[i];
+                _staticLoops[key].Instance.Dispose();
+                _staticLoops.Remove(key);
+            }
         }
     }
 }
