@@ -10,7 +10,8 @@ namespace NetworkPractice
         private WorldState? _latestState;
         private readonly WorldGrid _grid;
 
-        private string? _localEntityId;
+        private string? _controlledEntityId;
+        public string? ControlledEntityId => _controlledEntityId;
         private readonly List<(int Tick, ControllerInput Input)> _inputHistory = new();
         private const float ReconciliationThreshold = 0.01f;
         private const int MaxHistorySize = 60;
@@ -23,10 +24,10 @@ namespace NetworkPractice
             _networkManager.PlayerJoined += OnPlayerJoined;
         }
 
-        public ClientSimulation(WorldState initialState, string localEntityId, WorldGrid grid)
+        public ClientSimulation(WorldState initialState, string controlledEntityId, WorldGrid grid)
         {
             _latestState = initialState;
-            _localEntityId = localEntityId;
+            _controlledEntityId = controlledEntityId;
             _grid = grid;
             _localSimulation = new LocalSimulation(grid, initialState.Clone());
         }
@@ -36,14 +37,14 @@ namespace NetworkPractice
             if (_networkManager != null)
                 _networkManager.PollEvents();
 
-            if (_localSimulation == null || _localEntityId == null)
+            if (_localSimulation == null || _controlledEntityId == null)
                 return null;
 
             if (localInputs.Length > 0)
             {
                 ControllerInput input = localInputs[0];
-input.EntityId = _localEntityId;
-localInputs = new ControllerInput[] { input };
+                input.EntityId = _controlledEntityId;
+                localInputs = new ControllerInput[] { input };
 
                 _inputHistory.Add((_localSimulation.GameState.Tick, input));
 
@@ -59,7 +60,7 @@ localInputs = new ControllerInput[] { input };
 
         private void OnPlayerJoined(string entityId, WorldState state)
         {
-            _localEntityId = entityId;
+            _controlledEntityId = entityId;
             _latestState = state.Clone();
             _localSimulation = new LocalSimulation(_grid, state.Clone());
         }
@@ -72,10 +73,10 @@ localInputs = new ControllerInput[] { input };
             if (_localSimulation == null)
                 return;
 
-            if (!serverState.TryGetEntity(_localEntityId!, out EntityState serverEntity))
+            if (!serverState.TryGetEntity(_controlledEntityId!, out EntityState serverEntity))
                 return;
 
-            if (!_localSimulation.GameState.TryGetEntity(_localEntityId!, out EntityState predictedEntity))
+            if (!_localSimulation.GameState.TryGetEntity(_controlledEntityId!, out EntityState predictedEntity))
                 return;
 
             float positionError = System.Numerics.Vector2.Distance(serverEntity.Position, predictedEntity.Position);
