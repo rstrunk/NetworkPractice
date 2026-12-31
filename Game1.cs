@@ -21,7 +21,6 @@ public class Game1 : Game
     {
         AudioRegistry.Initialize(Content);
         _session = new GameSession();
-        _session.Initialize();
         base.Initialize();
     }
 

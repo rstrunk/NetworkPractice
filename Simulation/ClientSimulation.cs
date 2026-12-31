@@ -41,13 +41,9 @@ namespace NetworkPractice
 
             if (localInputs.Length > 0)
             {
-                ControllerInput input = new ControllerInput
-                {
-                    EntityId = _localEntityId,
-                    MoveLeft = localInputs[0].MoveLeft,
-                    MoveRight = localInputs[0].MoveRight,
-                    Jump = localInputs[0].Jump
-                };
+                ControllerInput input = localInputs[0];
+input.EntityId = _localEntityId;
+localInputs = new ControllerInput[] { input };
 
                 _inputHistory.Add((_localSimulation.GameState.Tick, input));
 

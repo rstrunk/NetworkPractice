@@ -6,9 +6,10 @@ namespace NetworkPractice;
 public class GameSession
 {
     private enum SessionState { Unstarted, Lobby, Playing }
-    private SessionState _state = SessionState.Unstarted; private AudioManager _audioManager;
-    private FootstepTracker _footstepTracker;
+    private SessionState _state = SessionState.Unstarted;
+    private PresentationManager _presentationManager;
     private NetworkManager? _networkManager;
+    private AudioManager _audioManager;
     private ClientSimulation? _simulation;
     private ServerSimulation? _serverSimulation;
     private Controller _controller = new Controller("player_1");
@@ -16,13 +17,8 @@ public class GameSession
     
     public GameSession()
     {
+        _presentationManager = new PresentationManager();
         _audioManager = new AudioManager();
-    }
-
-    public void Initialize()
-    {
-                //todo: set up presentation layer
-                //todo: move this to presentation layer. _footstepTracker = new FootstepTracker(_initialState, _grid);
     }
 
     public void Update(KeyboardState keyboardState, float deltaTime)
@@ -55,6 +51,7 @@ if(_state == SessionState.Lobby)
             {
                 var (entityId, initialState) = _serverSimulation.SpawnLocalPlayer();
                 _simulation = new ClientSimulation(initialState, entityId, _serverSimulation.Grid);
+                _presentationManager.EnterWorld(initialState, _serverSimulation.Grid);
                 _state = SessionState.Playing;
             }
         }
@@ -66,8 +63,7 @@ if(_state == SessionState.Lobby)
             if (state?.Entities != null && state.Entities.Length > 0)
             {
                 Console.WriteLine($"Tick: {state.Tick} Position: {state.Entities[0].Position}, Velocity {state.Entities[0].Velocity}, Grounded {state.Entities[0].Grounded}");
-                // TODO: replace with PresentationManager once implemented
-                _footstepTracker.Update(state);
+                _presentationManager.Update(state);
                 _audioManager.Update(state, state.Entities[0].Position);
             }
         }
