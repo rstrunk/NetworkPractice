@@ -12,7 +12,7 @@ namespace NetworkPractice
         private float _maxHearingDistance = 800f;
 
         private readonly List<(int EntityId, SoundId Sound)> _deadTrackingCache = new List<(int EntityId, SoundId Sound)>();
-                private readonly List<(int EmitterId, SoundId Sound)> _deadStaticCache = new List<(int EmitterId, SoundId Sound)>();
+        private readonly List<(int EmitterId, SoundId Sound)> _deadStaticCache = new List<(int EmitterId, SoundId Sound)>();
 
         private readonly Dictionary<(int EntityId, SoundId Sound), SoundEffectInstance> _trackingSounds
             = new Dictionary<(int EntityId, SoundId Sound), SoundEffectInstance>();
@@ -185,7 +185,53 @@ namespace NetworkPractice
 
         private void UpdateSpatialLoops(WorldState gameState, Vector2 playerPosition)
         {
-            // ... your optimized spatial logic loop continues here completely untouched ...
+            _deadTrackingCache.Clear();
+            _deadStaticCache.Clear();
+            foreach (var kvp in _trackingSounds)
+            {
+                if (kvp.Value.State == SoundState.Stopped)
+                {
+                    _deadTrackingCache.Add(kvp.Key);
+                    continue;
+                }
+                if (gameState.TryGetEntity(kvp.Key.EntityId, out EntityState entity))
+                {
+                    Vector2 entPos = new Vector2(entity.Position.X, entity.Position.Y);
+                    AudioParameters runtimeParams = _calculator.CalculateSpatialProperties(playerPosition, entPos);
+                    kvp.Value.Volume = runtimeParams.Volume;
+                    kvp.Value.Pan = runtimeParams.Pan;
+                    kvp.Value.Pitch = runtimeParams.Pitch;
+                }
+                else
+                {
+                    _deadTrackingCache.Add(kvp.Key);
+                }
+            }
+            for (int i = 0; i < _deadTrackingCache.Count; i++)
+            {
+                var key = _deadTrackingCache[i];
+                _trackingSounds[key].Dispose();
+                _trackingSounds.Remove(key);
+            }
+            // Pass B: Update static environment emitters
+            foreach (var kvp in _staticLoops)
+            {
+                if (kvp.Value.Instance.State == SoundState.Stopped)
+                {
+                    _deadStaticCache.Add(kvp.Key);
+                    continue;
+                }
+                AudioParameters runtimeParams = _calculator.CalculateSpatialProperties(playerPosition, kvp.Value.Position);
+                kvp.Value.Instance.Volume = runtimeParams.Volume;
+                kvp.Value.Instance.Pan = runtimeParams.Pan;
+                kvp.Value.Instance.Pitch = runtimeParams.Pitch;
+            }
+            for (int i = 0; i < _deadStaticCache.Count; i++)
+            {
+                var key = _deadStaticCache[i];
+                _staticLoops[key].Instance.Dispose();
+                _staticLoops.Remove(key);
+            }
         }
     }
 }
